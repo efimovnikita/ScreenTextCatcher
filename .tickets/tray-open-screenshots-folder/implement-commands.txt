@@ -1,0 +1,2 @@
+/implement Тикет: ".tickets/tray-open-screenshots-folder/01-screenshot-folder-opener-service.md". Контекст: "docs/specs/tray-open-screenshots-folder.md"
+/implement Тикет: ".tickets/tray-open-screenshots-folder/02-tray-open-screenshots-folder-item.md". Контекст: "docs/specs/tray-open-screenshots-folder.md"
