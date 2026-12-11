@@ -142,5 +142,19 @@ public class LocalizationManagerTests
             "Failed to Open Screenshots Folder",
             LocalizationManager.GetString("Loc_NotificationOpenFolderErrorTitle"));
     }
+
+    [Fact]
+    public void TrayOpenScreenshotsFolder_Key_ExistsInBothLanguages()
+    {
+        LocalizationManager.SetLanguage("ru");
+        Assert.Equal(
+            "📂 Открыть папку скриншотов",
+            LocalizationManager.GetString("Loc_TrayOpenScreenshotsFolder"));
+
+        LocalizationManager.SetLanguage("en");
+        Assert.Equal(
+            "📂 Open Screenshots Folder",
+            LocalizationManager.GetString("Loc_TrayOpenScreenshotsFolder"));
+    }
 }
 

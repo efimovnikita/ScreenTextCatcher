@@ -60,6 +60,8 @@ public partial class MainWindow : Window
         _trayManager.CaptureRequested += () => Dispatcher.Invoke(StartOcrCapture);
         _trayManager.SettingsRequested += () => Dispatcher.Invoke(OpenSettingsDialog);
         _trayManager.HistoryRequested += () => Dispatcher.Invoke(OpenHistoryDialog);
+        _trayManager.OpenScreenshotsFolderRequested += () =>
+            Dispatcher.Invoke(() => OpenScreenshotsFolder(fromTray: true));
         _trayManager.LogsRequested += () => Dispatcher.Invoke(OpenLogsDialog);
         _trayManager.DashboardRequested += () => Dispatcher.Invoke(ShowDashboard);
         _trayManager.ExitRequested += () => Dispatcher.Invoke(ExitApplication);
@@ -152,10 +154,10 @@ public partial class MainWindow : Window
 
     private void OnOpenScreenshotsFolderClick(object sender, RoutedEventArgs e)
     {
-        OpenScreenshotsFolder();
+        OpenScreenshotsFolder(fromTray: false);
     }
 
-    private void OpenScreenshotsFolder()
+    private void OpenScreenshotsFolder(bool fromTray)
     {
         try
         {
@@ -166,11 +168,19 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             Log.Error(ex, "Ошибка открытия папки скриншотов: {Message}", ex.Message);
-            System.Windows.MessageBox.Show(
-                ex.Message,
-                LocalizationManager.GetString("Loc_NotificationOpenFolderErrorTitle"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            var title = LocalizationManager.GetString("Loc_NotificationOpenFolderErrorTitle");
+            if (fromTray)
+            {
+                _trayManager?.ShowNotification(title, ex.Message, ToolTipIcon.Error);
+            }
+            else
+            {
+                System.Windows.MessageBox.Show(
+                    ex.Message,
+                    title,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
         }
     }
 

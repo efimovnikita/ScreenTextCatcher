@@ -27,6 +27,7 @@ public class TrayIconManager : IDisposable
 
     public event Action? CaptureRequested;
     public event Action? HistoryRequested;
+    public event Action? OpenScreenshotsFolderRequested;
     public event Action? SettingsRequested;
     public event Action? LogsRequested;
     public event Action? DashboardRequested;
@@ -149,6 +150,14 @@ public class TrayIconManager : IDisposable
         historyMenu.Name = "HistoryMenu";
         _contextMenu.Items.Add(historyMenu);
         _contextMenu.Items.Add(new ToolStripMenuItem(LocalizationManager.GetString("Loc_TrayAllHistory"), null, (s, e) => HistoryRequested?.Invoke()));
+        var openScreenshotsFolderItem = new ToolStripMenuItem(
+            LocalizationManager.GetString("Loc_TrayOpenScreenshotsFolder"),
+            null,
+            (s, e) => OpenScreenshotsFolderRequested?.Invoke())
+        {
+            Name = "OpenScreenshotsFolderItem"
+        };
+        _contextMenu.Items.Add(openScreenshotsFolderItem);
 
         _contextMenu.Items.Add(new ToolStripSeparator());
         _contextMenu.Items.Add(new ToolStripMenuItem(LocalizationManager.GetString("Loc_TraySettings"), null, (s, e) => SettingsRequested?.Invoke()));
