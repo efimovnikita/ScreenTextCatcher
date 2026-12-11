@@ -128,5 +128,19 @@ public class LocalizationManagerTests
         Assert.Equal("Pin on screen (view window)", LocalizationManager.GetString("Loc_AnnotateToolbarPinTooltip"));
         Assert.Equal("ScreenTextCatcher — View ({0} × {1})", LocalizationManager.GetString("Loc_PinnedViewerTitle"));
     }
+
+    [Fact]
+    public void OpenFolderErrorTitle_Key_ExistsInBothLanguages()
+    {
+        LocalizationManager.SetLanguage("ru");
+        Assert.Equal(
+            "Ошибка открытия папки скриншотов",
+            LocalizationManager.GetString("Loc_NotificationOpenFolderErrorTitle"));
+
+        LocalizationManager.SetLanguage("en");
+        Assert.Equal(
+            "Failed to Open Screenshots Folder",
+            LocalizationManager.GetString("Loc_NotificationOpenFolderErrorTitle"));
+    }
 }
 

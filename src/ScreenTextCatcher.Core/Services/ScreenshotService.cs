@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Windows;
@@ -13,17 +14,20 @@ public class ScreenshotService : IScreenshotService
     private readonly Action<string> _clipboardSetter;
     private readonly Func<string?> _clipboardGetter;
     private readonly Action<byte[]> _imageClipboardSetter;
+    private readonly Action<string> _folderLauncher;
 
     public ScreenshotService(
         Func<DateTime>? timeProvider = null,
         Action<string>? clipboardSetter = null,
         Func<string?>? clipboardGetter = null,
-        Action<byte[]>? imageClipboardSetter = null)
+        Action<byte[]>? imageClipboardSetter = null,
+        Action<string>? folderLauncher = null)
     {
         _timeProvider = timeProvider ?? (() => DateTime.Now);
         _clipboardSetter = clipboardSetter ?? SetClipboardWithRetry;
         _clipboardGetter = clipboardGetter ?? GetClipboardTextSafe;
         _imageClipboardSetter = imageClipboardSetter ?? SetImageClipboardWithRetry;
+        _folderLauncher = folderLauncher ?? LaunchFolderInExplorer;
     }
 
     public string SaveScreenshot(byte[] pngBytes, string folderPath)
@@ -182,6 +186,18 @@ public class ScreenshotService : IScreenshotService
         return savedFilePath;
     }
 
+    public void OpenScreenshotFolder(string folderPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
+
+        if (!Directory.Exists(folderPath))
+        {
+            Directory.CreateDirectory(folderPath);
+        }
+
+        _folderLauncher(folderPath);
+    }
+
     private static void SetClipboardWithRetry(string text)
     {
         for (int i = 0; i < 5; i++)
@@ -259,5 +275,14 @@ public class ScreenshotService : IScreenshotService
             }
         }
         return null;
+    }
+
+    private static void LaunchFolderInExplorer(string folderPath)
+    {
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = folderPath,
+            UseShellExecute = true
+        });
     }
 }

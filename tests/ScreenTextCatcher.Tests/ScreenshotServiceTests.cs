@@ -251,6 +251,61 @@ public class ScreenshotServiceTests : IDisposable
         File.Exists(path2).Should().BeTrue();
         capturedImageBytes.Should().Equal(fakePng);
     }
+
+    [Fact]
+    public void OpenScreenshotFolder_CreatesMissingFolderAndInvokesLauncher()
+    {
+        var missingFolder = Path.Combine(_tempFolder, "NewScreenshotsFolder", "Nested");
+        string? launchedPath = null;
+        var service = new ScreenshotService(folderLauncher: path => launchedPath = path);
+
+        service.OpenScreenshotFolder(missingFolder);
+
+        Directory.Exists(missingFolder).Should().BeTrue();
+        launchedPath.Should().Be(missingFolder);
+    }
+
+    [Fact]
+    public void OpenScreenshotFolder_ExistingFolder_InvokesLauncherWithoutError()
+    {
+        var existingFile = Path.Combine(_tempFolder, "sample.png");
+        File.WriteAllBytes(existingFile, new byte[] { 1, 2, 3 });
+        string? launchedPath = null;
+        var service = new ScreenshotService(folderLauncher: path => launchedPath = path);
+
+        service.OpenScreenshotFolder(_tempFolder);
+
+        Directory.Exists(_tempFolder).Should().BeTrue();
+        File.Exists(existingFile).Should().BeTrue();
+        launchedPath.Should().Be(_tempFolder);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void OpenScreenshotFolder_NullOrWhitespacePath_ThrowsArgumentException(
+        string? invalidPath)
+    {
+        bool launcherCalled = false;
+        var service = new ScreenshotService(folderLauncher: _ => launcherCalled = true);
+
+        Action act = () => service.OpenScreenshotFolder(invalidPath!);
+
+        act.Should().Throw<ArgumentException>();
+        launcherCalled.Should().BeFalse();
+    }
+
+    [Fact]
+    public void OpenScreenshotFolder_LauncherThrowsException_PropagatesException()
+    {
+        var expectedException = new InvalidOperationException("Explorer failed to start");
+        var service = new ScreenshotService(folderLauncher: _ => throw expectedException);
+
+        Action act = () => service.OpenScreenshotFolder(_tempFolder);
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("Explorer failed to start");
+    }
 }
 
 

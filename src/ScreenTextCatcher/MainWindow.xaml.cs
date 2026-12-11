@@ -152,22 +152,25 @@ public partial class MainWindow : Window
 
     private void OnOpenScreenshotsFolderClick(object sender, RoutedEventArgs e)
     {
+        OpenScreenshotsFolder();
+    }
+
+    private void OpenScreenshotsFolder()
+    {
         try
         {
             var folder = _configService.CurrentSettings.GetEffectiveScreenshotFolder();
-            if (!Directory.Exists(folder))
-            {
-                Directory.CreateDirectory(folder);
-            }
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = folder,
-                UseShellExecute = true
-            });
+            _screenshotService.OpenScreenshotFolder(folder);
+            Log.Debug("Открыта папка скриншотов: {Folder}", folder);
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show(ex.Message, LocalizationManager.GetString("Loc_NotificationScreenshotErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+            Log.Error(ex, "Ошибка открытия папки скриншотов: {Message}", ex.Message);
+            System.Windows.MessageBox.Show(
+                ex.Message,
+                LocalizationManager.GetString("Loc_NotificationOpenFolderErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 
